@@ -271,10 +271,16 @@ export function renderHome(model, state = {}) {
 </section>`.trim();
 
   if (isEmpty) {
+    const hasData = model.series.length > 0 && model.items.length > 0;
     return `${statsHtml}
 <div class="empty-state">
-  <p class="empty-title">没有匹配的竞赛</p>
-  <p class="empty">换个关键词或筛选条件试试；也可以把你知道的竞赛信息提交上来。</p>
+  <p class="empty-title">${hasData ? '没有匹配的竞赛' : '还没有收录竞赛'}</p>
+  <p class="empty">${
+    hasData
+      ? '换个关键词或筛选条件试试；也可以把你知道的竞赛信息提交上来。'
+      : '数据还在收集中。先提交一个竞赛系列和它的一届记录，页面就会自动出现。'
+  }</p>
+  <p><a class="btn btn-primary" href="${model.base}submit/">提交一条竞赛信息</a></p>
 </div>`;
   }
 

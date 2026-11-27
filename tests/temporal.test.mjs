@@ -199,6 +199,12 @@ test('单系列日历只包含该系列的事件，且日历名正确', () => {
   assert.match(ics, /X-WR-CALNAME:竞赛 A 赛程/);
 });
 
+test('空数据时展示引导文案', () => {
+  const html = renderHome(buildModel({ base: '/repo/', series: [], editions: [] }, TODAY));
+  assert.match(html, /还没有收录竞赛/);
+  assert.match(html, /提交一条竞赛信息/);
+});
+
 test('renderHome 会转义 HTML', () => {
   const bundle = {
     base: '/repo/',

@@ -25,7 +25,9 @@ function readJSON(file) {
 
 function readDir(dir, label) {
   if (!fs.existsSync(dir)) {
-    fail(`找不到目录：${path.relative(root, dir)}（${label}）`);
+    // Git 不跟踪空目录：数据被清空后，全新检出时目录可能不存在。
+    // 这属于合法的“空数据”状态，不应该阻止构建。
+    warn(`目录不存在（按空数据处理）：${path.relative(root, dir)}（${label}）`);
     return [];
   }
   return fs

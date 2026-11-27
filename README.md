@@ -95,6 +95,14 @@ npm run preview    # 预览构建产物
 
 要新增一个还没收录的竞赛（系列），需要两个文件，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+## 打不开 / 404 怎么办
+
+1. 确认改动已经 **push** 到 GitHub 的 `main`：本地有 commit 不等于远端有。
+2. 仓库 **Settings → Pages → Source** 必须是 **GitHub Actions**。
+3. 打开 **Actions**，确认 `Deploy to GitHub Pages` 最近一次运行是绿色；红色就点进去看日志。
+4. 刚 push 或首次部署，等 1–2 分钟，再用无痕窗口打开。
+5. 国内网络访问 GitHub Pages 可能不稳定：换手机流量或其他网络测试。长期不稳定再考虑 Cloudflare 镜像或国内托管（见 `docs/design-review.md` 附录 D）。
+
 ## 第一次部署
 
 1. 把仓库推到 GitHub（默认分支 `main`）。

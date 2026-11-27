@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "edition.schema.json",
+  "title": "竞赛届次（某一届的具体事实）",
+  "description": "一届一个文件，文件名为 <seriesId>-<year>.json。temporal 只允许官方/可核实的时间，不允许写推测。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seriesId", "year", "temporal", "sources"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "seriesId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "对应 src/content/series/<seriesId>.json 里的 id。"
+    },
+    "year": { "type": "integer", "minimum": 2000, "maximum": 2100 },
+    "label": { "type": "string", "description": "展示用标签，例如「2025 年」「第十六届」。" },
+    "temporal": {
+      "description": "官方时间。三选一：具体日期 / 只知道月份 / 只知道年份。",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["precision", "start"],
+          "properties": {
+            "precision": { "const": "day" },
+            "start": { "type": "string", "format": "date" },
+            "end": { "type": "string", "format": "date" },
+            "note": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["precision", "from"],
+          "properties": {
+            "precision": { "const": "month" },
+            "from": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
+            "to": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" },
+            "note": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["precision", "year"],
+          "properties": {
+            "precision": { "const": "year" },
+            "year": { "type": "integer", "minimum": 2000, "maximum": 2100 },
+            "note": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "signup": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "报名窗口。报名截止是学生最关心的信息，有就填。",
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" },
+        "note": { "type": "string" }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "description": "可选的关键节点，例如校内选拔、初赛、决赛。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "date"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "date": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "status": {
+      "enum": ["scheduled", "cancelled", "postponed"],
+      "default": "scheduled",
+      "description": "这届的命运。是否进行中/已结束由日期自动算，不要填在这里。"
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "这条信息从哪里来。没有来源的日期不应出现在页面上。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "checkedAt"],
+        "properties": {
+          "url": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "checkedAt": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "summary": { "type": "string", "description": "这一届的补充说明。" },
+    "resultUrl": { "type": "string", "format": "uri", "description": "获奖名单/结果公示链接。" }
+  }
+}

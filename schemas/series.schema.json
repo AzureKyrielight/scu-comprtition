@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "series.schema.json",
+  "title": "竞赛系列（长期稳定的元信息）",
+  "description": "一个竞赛系列只写一次。每届的具体信息放在 src/content/editions/<seriesId>-<year>.json。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "category", "level"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "稳定英文标识，小写字母/数字/连字符，例如 nuedc、cumcm。"
+    },
+    "name": { "type": "string", "minLength": 1, "description": "竞赛全称。" },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "别名/简称，用于搜索，例如「电赛」「NUEDC」。"
+    },
+    "category": {
+      "enum": ["cs", "electronic", "interdisciplinary"],
+      "description": "cs=计算机，electronic=电子信息，interdisciplinary=交叉学科"
+    },
+    "level": {
+      "enum": ["school", "provincial", "national", "international"],
+      "description": "school=校级，provincial=省级，national=国家级，international=国际级"
+    },
+    "organizer": { "type": "string", "description": "主办/组织单位。" },
+    "officialUrl": { "type": "string", "format": "uri", "description": "官方网址。" },
+    "cadenceHint": {
+      "enum": ["annual", "odd-year", "even-year", "biennial"],
+      "description": "举办周期提示：只在历史数据不足时用于推算，历史数据足够时以数据为准。"
+    },
+    "summary": { "type": "string", "description": "一句话介绍。" },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "自由标签，例如「硬件」「团队赛」。"
+    }
+  }
+}

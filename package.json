@@ -1,0 +1,26 @@
+{
+  "name": "scu-competitions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "四川大学计算机/电子信息类竞赛信息站（非官方）",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/",
+    "check": "npm run validate && npm test && npm run build",
+    "prebuild": "node scripts/validate.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

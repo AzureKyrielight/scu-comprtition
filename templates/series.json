@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/series.schema.json",
+  "id": "example-series",
+  "name": "示例竞赛（请改成真实名称）",
+  "aliases": ["简称"],
+  "category": "cs",
+  "level": "national",
+  "organizer": "主办单位",
+  "officialUrl": "https://example.com/",
+  "cadenceHint": "annual",
+  "summary": "一句话介绍这个竞赛。",
+  "tags": ["标签1", "标签2"]
+}

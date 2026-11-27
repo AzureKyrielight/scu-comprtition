@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/series.schema.json",
+  "id": "innovation",
+  "name": "中国国际大学生创新大赛",
+  "aliases": ["互联网+", "创新大赛", "国创赛"],
+  "category": "interdisciplinary",
+  "level": "national",
+  "organizer": "教育部等",
+  "officialUrl": "https://cy.ncss.cn/",
+  "cadenceHint": "annual",
+  "summary": "原“互联网+”大学生创新创业大赛，每年 4 月前后启动、10 月举行全国总决赛，分高教主赛道、红旅赛道等。",
+  "tags": ["创新创业", "团队赛", "项目制"]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schemas/edition.schema.json",
+  "seriesId": "example-series",
+  "year": 2027,
+  "label": "2027 年",
+  "temporal": {
+    "precision": "day",
+    "start": "2027-08-06",
+    "end": "2027-08-09"
+  },
+  "status": "scheduled",
+  "links": [{ "label": "官方通知", "url": "https://example.com/notice" }],
+  "sources": [
+    {
+      "url": "https://example.com/notice",
+      "title": "关于举办 2027 年示例竞赛的通知",
+      "checkedAt": "2026-11-27"
+    }
+  ],
+  "summary": "这一届的补充说明。"
+}

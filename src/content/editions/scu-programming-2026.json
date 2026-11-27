@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../schemas/edition.schema.json",
+  "seriesId": "scu-programming",
+  "year": 2026,
+  "label": "2026 年",
+  "temporal": {
+    "precision": "month",
+    "from": "2026-05",
+    "to": "2026-05",
+    "note": "初赛 5 月 5 日、决赛 5 月 17 日"
+  },
+  "status": "scheduled",
+  "milestones": [
+    { "label": "初赛", "date": "2026-05-05" },
+    { "label": "决赛", "date": "2026-05-17" }
+  ],
+  "links": [{ "label": "教务处通知", "url": "http://jwc.scu.edu.cn/info/1043/10570.htm" }],
+  "sources": [
+    {
+      "url": "http://jwc.scu.edu.cn/info/1043/10570.htm",
+      "title": "四川大学 2026 年程序设计竞赛通知",
+      "checkedAt": "2026-11-27"
+    }
+  ],
+  "summary": "2026 年四川大学程序设计竞赛，初赛 5 月 5 日、决赛 5 月 17 日。"
+}

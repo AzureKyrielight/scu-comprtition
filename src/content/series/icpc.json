@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/series.schema.json",
+  "id": "icpc",
+  "name": "ICPC 国际大学生程序设计竞赛（亚洲区域赛）",
+  "aliases": ["ICPC", "ACM-ICPC", "区域赛", "ACM"],
+  "category": "cs",
+  "level": "international",
+  "organizer": "ICPC 基金会、各区域赛承办高校",
+  "officialUrl": "https://icpc.global/",
+  "cadenceHint": "annual",
+  "summary": "三人一队、一台电脑的程序设计竞赛，国内以亚洲区域赛（9—12 月）为主，校内通常有选拔赛。",
+  "tags": ["程序设计", "算法", "团队赛", "国际赛"]
+}

@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BASE } from '../config.mjs';
+import { loadBundle } from '../lib/data.mjs';
+import { todayInShanghai } from '../lib/dates.mjs';
+import { buildModel } from '../lib/temporal.mjs';
+import { renderHome } from '../lib/render.mjs';
+
+const bundle = loadBundle();
+const today = todayInShanghai();
+const model = buildModel(bundle, today);
+const initialHtml = renderHome(model, {});
+const payload = JSON.stringify({ ...bundle, generatedAt: today }).replaceAll('<', '\\u003c');
+
+const categories = [
+  { value: 'all', label: '全部' },
+  { value: 'cs', label: '计算机' },
+  { value: 'electronic', label: '电子信息' },
+  { value: 'interdisciplinary', label: '交叉学科' },
+];
+
+const levels = [
+  { value: 'all', label: '全部级别' },
+  { value: 'school', label: '校级' },
+  { value: 'provincial', label: '省级' },
+  { value: 'national', label: '国家级' },
+  { value: 'international', label: '国际级' },
+];
+---
+
+<BaseLayout active="home">
+  <section class="hero">
+    <span class="hero-kicker">SCU · 计算机 / 电子信息类</span>
+    <h1>别错过下一场竞赛</h1>
+    <p class="hero-sub">
+      把校内外值得参加的竞赛整理成一条时间轴：什么时候报名、什么时候比赛、哪些还只是
+      「预计」。信息来自官方通知，每条都附来源；不确定的时间会明确标成「预计」，不编日期。
+    </p>
+    <div class="hero-meta">
+      <span>数据更新于 {bundle.generatedAt}</span>
+      <span>非官方整理，以官方通知为准</span>
+      <span>收录 {bundle.series.length} 个竞赛系列 / {bundle.editions.length} 届记录</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href={`${BASE}submit/`}>提交一条竞赛信息</a>
+      <a class="btn" href={`${BASE}calendar.ics`}>订阅日历（.ics）</a>
+      <a class="btn" href={`${BASE}archive/`}>查看往届</a>
+    </div>
+  </section>
+
+  <div class="filters">
+    <div class="filter-group" role="group" aria-label="按类别筛选">
+      {
+        categories.map((item) => (
+          <button
+            type="button"
+            class:list={['chip-btn', { 'is-active': item.value === 'all' }]}
+            data-filter="category"
+            data-value={item.value}
+          >
+            {item.label}
+          </button>
+        ))
+      }
+    </div>
+    <select class="select" data-filter="level" aria-label="按级别筛选">
+      {levels.map((item) => <option value={item.value}>{item.label}</option>)}
+    </select>
+    <input
+      class="search"
+      type="search"
+      data-filter="q"
+      placeholder="搜索竞赛名称 / 简称 / 标签"
+      aria-label="搜索竞赛"
+    />
+  </div>
+
+  <p class="result-count" id="result-count" aria-live="polite"></p>
+
+  <div id="timeline-root" set:html={initialHtml}></div>
+
+  <script is:inline type="application/json" id="timeline-data" set:html={payload}></script>
+
+  <script>
+    import { mountHome } from '../scripts/home.client.js';
+    mountHome();
+  </script>
+</BaseLayout>

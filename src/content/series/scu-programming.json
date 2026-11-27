@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/series.schema.json",
+  "id": "scu-programming",
+  "name": "四川大学程序设计竞赛（校赛）",
+  "aliases": ["川大校赛", "校赛", "SCU 校赛"],
+  "category": "cs",
+  "level": "school",
+  "organizer": "四川大学教务处、计算机学院",
+  "officialUrl": "http://jwc.scu.edu.cn/",
+  "cadenceHint": "annual",
+  "summary": "校内程序设计竞赛，通常承担 ICPC 等赛事的校内选拔功能，分初赛与决赛。",
+  "tags": ["程序设计", "校赛", "选拔"]
+}

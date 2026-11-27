@@ -1,0 +1,49 @@
+name: 补充 / 纠错竞赛信息
+description: 发现竞赛信息缺失、错误或时间更新？填这个表单；如果愿意，也可以直接用站内「提交信息」页面生成 PR。
+title: "[信息] "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢补充！这个 Issue 会由维护者处理。如果你愿意直接提 PR，站内「提交信息」页面可以自动生成文件并打开 GitHub 新建页，更快。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 缺少竞赛 / 届次
+        - 时间有误
+        - 报名信息缺失或有误
+        - 链接失效
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: competition
+    attributes:
+      label: 竞赛名称与届次
+      placeholder: 例如：全国大学生电子设计竞赛 2027 年
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 需要补充 / 更正的内容
+      description: 请写清楚正确的时间、报名截止、链接等。
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 来源链接
+      description: 官方通知、教务处公告等可核实的来源。
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我确认以上信息来自官方或可核实的来源，不是凭印象填写的。
+          required: true

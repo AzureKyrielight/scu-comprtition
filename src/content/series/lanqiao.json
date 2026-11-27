@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/series.schema.json",
+  "id": "lanqiao",
+  "name": "蓝桥杯全国软件和信息技术专业人才大赛",
+  "aliases": ["蓝桥杯", "Lanqiao", "蓝桥"],
+  "category": "cs",
+  "level": "national",
+  "organizer": "工业和信息化部人才交流中心",
+  "officialUrl": "https://dasai.lanqiao.cn/",
+  "cadenceHint": "annual",
+  "summary": "面向高校学生的程序设计类赛事，分省赛与国赛两个阶段，通常省赛 4 月、国赛 6 月，个人赛为主。",
+  "tags": ["程序设计", "算法", "个人赛"]
+}

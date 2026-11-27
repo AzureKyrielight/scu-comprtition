@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+import { BASE, SITE_NAME, SITE_DESC, GITHUB_URL } from '../config.mjs';
+
+const {
+  title,
+  description = SITE_DESC,
+  noindex = false,
+  active = '',
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+const nav = [
+  { key: 'home', label: '时间轴', href: BASE },
+  { key: 'archive', label: '往届', href: `${BASE}archive/` },
+  { key: 'submit', label: '提交信息', href: `${BASE}submit/` },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${BASE}favicon.svg`} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={BASE}>
+          <span class="brand-mark">竞</span>
+          <span class="brand-text">
+            <strong>{SITE_NAME}</strong>
+            <small>非官方整理</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          {
+            nav.map((item) => (
+              <a
+                href={item.href}
+                class:list={['nav-link', { 'is-active': active === item.key }]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a class="nav-link nav-github" href={GITHUB_URL} target="_blank" rel="noopener">
+            GitHub ↗
+          </a>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式">
+          <span class="theme-icon-light">☀</span>
+          <span class="theme-icon-dark">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          本页为同学自发整理，<strong>信息以官方通知为准</strong>。发现错误或遗漏，欢迎
+          <a href={`${BASE}submit/`}>提交信息</a> 或
+          <a href={GITHUB_URL} target="_blank" rel="noopener">在 GitHub 上提 PR</a>。
+        </p>
+        <p class="footer-meta">
+          <a href={`${BASE}calendar.ics`}>订阅日历</a>
+          <span>·</span>
+          <a href={`${BASE}data/competitions.json`}>数据 JSON</a>
+          <span>·</span>
+          <span>Built with Astro · 数据存于 Git</span>
+        </p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        const root = document.documentElement;
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+        const current = () =>
+          root.dataset.theme
+            ? root.dataset.theme === 'dark'
+            : prefersDark.matches;
+        btn.addEventListener('click', () => {
+          const next = current() ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch {}
+        });
+      })();
+    </script>
+  </body>
+</html>

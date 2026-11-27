@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BASE, GITHUB_EDIT_BASE } from '../../config.mjs';
+import { loadBundle } from '../../lib/data.mjs';
+import { todayInShanghai } from '../../lib/dates.mjs';
+import {
+  buildModel,
+  findSeries,
+  CATEGORY_LABELS,
+  LEVEL_LABELS,
+} from '../../lib/temporal.mjs';
+import { renderNextCard, renderEditionTable } from '../../lib/render.mjs';
+
+export function getStaticPaths() {
+  const bundle = loadBundle();
+  return bundle.series.map((series) => ({ params: { id: series.id } }));
+}
+
+const { id } = Astro.params;
+const bundle = loadBundle();
+const today = todayInShanghai();
+const model = buildModel(bundle, today);
+const series = findSeries(model, id);
+
+const nextHtml = renderNextCard(series, model);
+const tableHtml = renderEditionTable(series, model);
+
+const sources = [];
+const seen = new Set();
+for (const edition of series.editions) {
+  for (const source of edition.sources || []) {
+    if (!seen.has(source.url)) {
+      seen.add(source.url);
+      sources.push({ ...source, edition: `${edition.year} 年` });
+    }
+  }
+}
+sources.sort((a, b) => String(b.checkedAt).localeCompare(String(a.checkedAt)));
+
+const payload = JSON.stringify({ ...bundle, generatedAt: today, seriesId: id }).replaceAll(
+  '<',
+  '\\u003c',
+);
+const categoryLabel = CATEGORY_LABELS[series.category] || series.category;
+const levelLabel = LEVEL_LABELS[series.level] || series.level;
+const cadenceLabel = {
+  annual: '每年举办',
+  'odd-year': '奇数年举办（两年一届）',
+  'even-year': '偶数年举办（两年一届）',
+  biennial: '两年一届',
+}[series.cadenceHint] || '周期以官方为准';
+---
+
+<BaseLayout
+  title={series.name}
+  description={`${series.name}：历届时间、报名截止与下一届预计。${series.summary || ''}`}
+  active="home"
+>
+  <section class="page-head">
+    <p class="breadcrumb"><a href={BASE}>时间轴</a> / {series.name}</p>
+    <h1>{series.name}</h1>
+    <div class="detail-meta">
+      <span class="chip">{levelLabel}</span>
+      <span class="chip">{categoryLabel}</span>
+      <span class="chip">{cadenceLabel}</span>
+      {series.aliases?.length ? <span class="chip">别名：{series.aliases.join(' / ')}</span> : null}
+    </div>
+    {series.summary && <p class="detail-summary">{series.summary}</p>}
+    {series.organizer && <p class="detail-summary">主办：{series.organizer}</p>}
+  </section>
+
+  <div class="detail-grid">
+    <div>
+      <section class="block">
+        <div class="block-head">
+          <h2>下一届</h2>
+          <span class="block-hint">有官方时间显示官方时间；没有则显示按往届规律的推算</span>
+        </div>
+        <div id="next-card" set:html={nextHtml}></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2>历届记录</h2>
+          <span class="block-hint">只保留通过来源核实的官方时间</span>
+        </div>
+        <div set:html={tableHtml}></div>
+      </section>
+    </div>
+
+    <aside class="side-panel">
+      <h3>官方与来源</h3>
+      {
+        series.officialUrl ? (
+          <p>
+            <a href={series.officialUrl} target="_blank" rel="noopener">
+              官方网站 ↗
+            </a>
+          </p>
+        ) : (
+          <p class="muted">暂无官方网址</p>
+        )
+      }
+      {
+        sources.length ? (
+          <ul class="source-list">
+            {sources.map((source) => (
+              <li>
+                <a href={source.url} target="_blank" rel="noopener">
+                  {source.title || source.url}
+                </a>
+                <span class="muted"> · {source.edition} · 核对 {source.checkedAt}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="muted">暂无来源记录</p>
+        )
+      }
+
+      <div class="actions">
+        <a class="btn btn-primary" href={`${BASE}submit/?series=${series.id}`}>
+          提交 / 更新这一届
+        </a>
+        <a class="btn" href={`${BASE}calendar.ics`}>订阅日历</a>
+        <a class="btn" href={`${GITHUB_EDIT_BASE}/src/content/series/${series.id}.json`} target="_blank" rel="noopener">
+          编辑系列信息
+        </a>
+      </div>
+      <p class="hint">
+        新增一届请在「提交 / 更新这一届」页面生成文件，然后在 GitHub 上发起 PR。
+      </p>
+    </aside>
+  </div>
+
+  <script is:inline type="application/json" id="series-data" set:html={payload}></script>
+  <script>
+    import { todayInShanghai } from '../../lib/dates.mjs';
+    import { buildModel, findSeries } from '../../lib/temporal.mjs';
+    import { renderNextCard } from '../../lib/render.mjs';
+
+    const el = document.getElementById('series-data');
+    const mount = document.getElementById('next-card');
+    if (el && mount) {
+      try {
+        const raw = JSON.parse(el.textContent || '{}');
+        const model = buildModel(raw, todayInShanghai());
+        const series = findSeries(model, raw.seriesId);
+        if (series) mount.innerHTML = renderNextCard(series, model);
+      } catch (error) {
+        console.error('[series] 渲染失败', error);
+      }
+    }
+  </script>
+</BaseLayout>

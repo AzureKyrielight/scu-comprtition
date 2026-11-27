@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BASE } from '../config.mjs';
+import { loadBundle } from '../lib/data.mjs';
+import { todayInShanghai } from '../lib/dates.mjs';
+import { buildModel } from '../lib/temporal.mjs';
+import { escapeHtml, editionDateText } from '../lib/render.mjs';
+
+const bundle = loadBundle();
+const model = buildModel(bundle, todayInShanghai());
+
+const past = model.series
+  .flatMap((series) =>
+    series.editions
+      .filter((edition) => ['past', 'cancelled', 'postponed'].includes(edition.phase))
+      .map((edition) => ({ series, edition })),
+  )
+  .sort((a, b) => (b.edition.window?.start || '').localeCompare(a.edition.window?.start || ''));
+
+const byYear = new Map();
+for (const item of past) {
+  const year = item.edition.year;
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year).push(item);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<BaseLayout title="往届记录" active="archive">
+  <section class="page-head">
+    <p class="breadcrumb"><a href={BASE}>时间轴</a> / 往届</p>
+    <h1>往届记录</h1>
+    <p class="detail-summary">
+      共 {past.length} 条已结束的届次记录，按年份倒序排列。往届数据不会删除，作为后来人的参考。
+    </p>
+  </section>
+
+  {
+    years.length === 0 ? (
+      <p class="empty">还没有往届记录。</p>
+    ) : (
+      years.map((year) => (
+        <section class="block">
+          <div class="block-head">
+            <h2>{year} 年</h2>
+            <span class="block-hint">{byYear.get(year).length} 条</span>
+          </div>
+          <div class="table-wrap">
+            <table class="edition-table">
+              <thead>
+                <tr><th>竞赛</th><th>时间</th><th>报名</th><th>链接</th></tr>
+              </thead>
+              <tbody>
+                {byYear.get(year).map(({ series, edition }) => (
+                  <tr>
+                    <td>
+                      <a href={`${BASE}series/${series.id}/`}>{escapeHtml(series.name)}</a>
+                      <br />
+                      <span class="muted">{escapeHtml(edition.label || '')}</span>
+                    </td>
+                    <td>{escapeHtml(editionDateText(edition).replace(/^官方：/, ''))}</td>
+                    <td>
+                      {edition.signup?.end
+                        ? `截止 ${edition.signup.end}`
+                        : <span class="muted">—</span>}
+                    </td>
+                    <td>
+                      {(edition.links || []).map((link) => (
+                        <a href={link.url} target="_blank" rel="noopener">{link.label}</a>
+                      ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))
+    )
+  }
+</BaseLayout>

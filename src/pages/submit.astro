@@ -1,0 +1,217 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  BASE,
+  GITHUB_URL,
+  REPO_OWNER,
+  REPO_NAME,
+  REPO_BRANCH,
+} from '../config.mjs';
+import { loadBundle } from '../lib/data.mjs';
+
+const bundle = loadBundle();
+const templatesDir = path.join(process.cwd(), 'templates');
+const seriesTemplate = JSON.parse(
+  fs.readFileSync(path.join(templatesDir, 'series.json'), 'utf8'),
+);
+const editionTemplate = JSON.parse(
+  fs.readFileSync(path.join(templatesDir, 'edition.json'), 'utf8'),
+);
+
+const newBase = `${GITHUB_URL}/new/${REPO_BRANCH}`;
+const seriesTemplateUrl = `${newBase}/src/content/series?filename=my-series-id.json&value=${encodeURIComponent(
+  JSON.stringify({ ...seriesTemplate, id: 'my-series-id' }, null, 2),
+)}`;
+const editionTemplateUrl = `${newBase}/src/content/editions?filename=my-series-id-2027.json&value=${encodeURIComponent(
+  JSON.stringify({ ...editionTemplate, seriesId: 'my-series-id', year: 2027 }, null, 2),
+)}`;
+
+const latestYearBySeries = new Map();
+for (const edition of bundle.editions) {
+  const current = latestYearBySeries.get(edition.seriesId) || 0;
+  latestYearBySeries.set(edition.seriesId, Math.max(current, edition.year));
+}
+
+const payload = {
+  series: bundle.series.map((series) => ({
+    id: series.id,
+    name: series.name,
+    latestYear: latestYearBySeries.get(series.id) || null,
+  })),
+  existingKeys: bundle.editions.map((edition) => `${edition.seriesId}-${edition.year}`),
+  github: { newBase, branch: REPO_BRANCH, owner: REPO_OWNER, repo: REPO_NAME },
+  schemaPath: '../../../schemas/edition.schema.json',
+};
+const payloadJson = JSON.stringify(payload).replaceAll('<', '\\u003c');
+---
+
+<BaseLayout
+  title="提交竞赛信息"
+  description="填写竞赛届次信息，自动生成符合数据格式的 JSON，并在 GitHub 上发起 PR。"
+  active="submit"
+>
+  <section class="page-head">
+    <p class="breadcrumb"><a href={BASE}>时间轴</a> / 提交信息</p>
+    <h1>提交一条竞赛信息</h1>
+    <p class="detail-summary">
+      填完下面的表单，会生成一个符合数据格式的 JSON 文件。点「在 GitHub 上创建文件」后，
+      勾选 <strong>Create a new branch for this commit and start a pull request</strong>，
+      再依次点 <strong>Propose new file → Create pull request</strong> 即可。维护者合并后，页面会自动更新。
+      不确定的日期不要猜：只知道月份就选「只知道月份」，只知道年份就选「只知道年份」。
+    </p>
+  </section>
+
+  <details class="details-box">
+    <summary>要新增一个还没收录的竞赛？</summary>
+    <p>
+      新增「系列」需要两个文件：先建系列文件，再建这一届的文件。两个按钮都会在 GitHub 上打开预填好模板的新建页面，
+      把里面的占位内容改成真实信息即可。文件名要和 <code>seriesId</code> 一致（例如 <code>nuedc-2027.json</code>）。
+    </p>
+    <div class="hero-actions">
+      <a class="btn" href={seriesTemplateUrl} target="_blank" rel="noopener">① 新建系列文件（模板）</a>
+      <a class="btn" href={editionTemplateUrl} target="_blank" rel="noopener">② 新建这一届文件（模板）</a>
+    </div>
+    <p class="hint">
+      也可以直接联系维护者，或参考仓库里的 <code>templates/</code> 目录和 <code>CONTRIBUTING.md</code>。
+    </p>
+  </details>
+
+  <form id="submit-form" class="submit-form" novalidate>
+    <fieldset>
+      <legend>1. 选择竞赛</legend>
+      <label class="field">
+        <span>竞赛系列</span>
+        <select id="series" required>
+          <option value="">请选择…</option>
+          {
+            bundle.series.map((series) => (
+              <option value={series.id}>{series.name}（{series.id}）</option>
+            ))
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>届次年份</span>
+        <input id="year" type="number" min="2000" max="2100" required placeholder="例如 2027" />
+      </label>
+      <label class="field">
+        <span>展示标签（可选）</span>
+        <input id="label" type="text" placeholder="例如「2027 年」「第十七届」" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. 时间</legend>
+      <div class="radio-row">
+        <label><input type="radio" name="precision" value="day" checked /> 具体日期</label>
+        <label><input type="radio" name="precision" value="month" /> 只知道月份</label>
+        <label><input type="radio" name="precision" value="year" /> 只知道年份</label>
+      </div>
+
+      <div data-panel="day">
+        <div class="field-row">
+          <label class="field">
+            <span>开始日期</span>
+            <input id="start" type="date" />
+          </label>
+          <label class="field">
+            <span>结束日期（单日可留空）</span>
+            <input id="end" type="date" />
+          </label>
+        </div>
+      </div>
+
+      <div data-panel="month" hidden>
+        <div class="field-row">
+          <label class="field">
+            <span>起始月（YYYY-MM）</span>
+            <input id="from" type="text" placeholder="2027-04" pattern="\d{4}-\d{2}" />
+          </label>
+          <label class="field">
+            <span>结束月（可选）</span>
+            <input id="to" type="text" placeholder="2027-06" pattern="\d{4}-\d{2}" />
+          </label>
+        </div>
+      </div>
+
+      <div data-panel="year" hidden>
+        <p class="hint">只知道年份时，会用上面的「届次年份」作为官方年份。</p>
+      </div>
+
+      <label class="field">
+        <span>时间备注（可选）</span>
+        <input id="temporal-note" type="text" placeholder="例如「省赛 4 月、国赛 6 月，具体日期以通知为准」" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. 报名（可选，但强烈建议）</legend>
+      <div class="field-row">
+        <label class="field">
+          <span>报名开始</span>
+          <input id="signup-start" type="date" />
+        </label>
+        <label class="field">
+          <span>报名截止</span>
+          <input id="signup-end" type="date" />
+        </label>
+      </div>
+      <label class="field">
+        <span>报名备注（可选）</span>
+        <input id="signup-note" type="text" placeholder="例如「校内报名，以教务处通知为准」" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. 来源（必填）</legend>
+      <label class="field">
+        <span>来源链接</span>
+        <input id="source-url" type="url" required placeholder="https://…（官方通知/教务处公告）" />
+      </label>
+      <label class="field">
+        <span>来源标题（可选）</span>
+        <input id="source-title" type="text" placeholder="例如「关于组织参加 2027 年…的通知」" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. 补充（可选）</legend>
+      <label class="field">
+        <span>简介</span>
+        <textarea id="summary" rows="3" placeholder="一句话说明这一届的情况；没有可不填。"></textarea>
+      </label>
+      <label class="field">
+        <span>官方链接</span>
+        <input id="official-url" type="url" placeholder="https://…" />
+      </label>
+    </fieldset>
+
+    <div class="hero-actions">
+      <button type="submit" class="btn btn-primary">生成 JSON</button>
+      <button type="button" class="btn" id="copy-btn" disabled>复制 JSON</button>
+    </div>
+    <p class="form-error" id="form-error" hidden></p>
+  </form>
+
+  <output id="result" class="result" hidden>
+    <div class="result-head">
+      <p>
+        下一步：点右侧按钮打开 GitHub 新建文件页（内容已预填），勾选
+        <strong>Create a new branch…</strong>，然后 <strong>Propose new file → Create pull request</strong>。
+      </p>
+      <a id="github-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">
+        在 GitHub 上创建文件
+      </a>
+    </div>
+    <p class="hint" id="file-path"></p>
+    <pre id="json-preview"></pre>
+  </output>
+
+  <script is:inline type="application/json" id="submit-data" set:html={payloadJson}></script>
+  <script>
+    import { mountSubmit } from '../scripts/submit.client.js';
+    mountSubmit();
+  </script>
+</BaseLayout>

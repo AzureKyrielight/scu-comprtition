@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schemas/edition.schema.json",
+  "seriesId": "icpc",
+  "year": 2026,
+  "label": "2026 年（武汉站）",
+  "temporal": {
+    "precision": "day",
+    "start": "2026-10-31",
+    "end": "2026-11-01"
+  },
+  "status": "scheduled",
+  "links": [{ "label": "ICPC 北京总部", "url": "https://icpc.pku.edu.cn/" }],
+  "sources": [
+    {
+      "url": "https://icpc.pku.edu.cn/ssxx/bed2c89264fd4d90b08bc93036051186.htm",
+      "title": "2026 年 ICPC 亚洲区域赛（武汉站）赛事信息",
+      "checkedAt": "2026-11-27"
+    }
+  ],
+  "summary": "2026 年亚洲区域赛武汉站于 10 月 31 日至 11 月 1 日举行；其他赛站时间以 ICPC 官网为准。"
+}

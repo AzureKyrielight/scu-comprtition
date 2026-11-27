@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/series.schema.json",
+  "id": "tiaozhanbei",
+  "name": "“挑战杯”全国大学生课外学术科技作品竞赛",
+  "aliases": ["挑战杯", "大挑", "课外学术科技作品竞赛"],
+  "category": "interdisciplinary",
+  "level": "national",
+  "organizer": "共青团中央、中国科协、教育部、全国学联等",
+  "officialUrl": "https://www.tiaozhanbei.net/",
+  "cadenceHint": "odd-year",
+  "summary": "两年一届（奇数年）的综合性学术科技竞赛，流程通常为校赛 3—4 月、省赛 4—6 月、全国决赛 10—11 月。",
+  "tags": ["学术科技", "团队赛", "项目制"]
+}

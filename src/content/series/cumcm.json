@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/series.schema.json",
+  "id": "cumcm",
+  "name": "全国大学生数学建模竞赛",
+  "aliases": ["国赛", "数模国赛", "CUMCM", "数学建模"],
+  "category": "interdisciplinary",
+  "level": "national",
+  "organizer": "中国工业与应用数学学会（CSIAM）",
+  "officialUrl": "https://www.mcm.edu.cn/",
+  "cadenceHint": "annual",
+  "summary": "每年 9 月中旬举行，三人一队，72 小时内完成建模、求解与论文写作，是保研与评奖中认可度最高的竞赛之一。",
+  "tags": ["数学建模", "团队赛", "论文"]
+}

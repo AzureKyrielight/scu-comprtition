@@ -10,6 +10,7 @@ import {
   projectNextEdition,
 } from '../src/lib/temporal.mjs';
 import { renderHome } from '../src/lib/render.mjs';
+import { buildCalendar } from '../src/lib/ics.mjs';
 
 const TODAY = '2026-11-27';
 
@@ -66,7 +67,7 @@ test('editionPhase 与 nextAction', () => {
 
   const withSignup = edition({
     temporal: day('2027-08-06', '2027-08-09'),
-    signup: { start: '2027-03-01', end: '2027-06-10' },
+    signup: { start: '2026-11-01', end: '2027-06-10' },
   });
   const action = nextAction(withSignup, TODAY);
   assert.equal(action.kind, 'signup-deadline');
@@ -83,6 +84,21 @@ test('editionPhase 与 nextAction', () => {
 
   const ongoing = edition({ temporal: day('2026-11-20', '2026-12-10') });
   assert.equal(nextAction(ongoing, TODAY).kind, 'ongoing');
+});
+
+test('nextAction：关键时间参与排序，取最近的一个', () => {
+  const e = edition({
+    temporal: day('2027-08-06', '2027-08-09'),
+    signup: { end: '2027-06-10' },
+    milestones: [
+      { label: '材料提交', type: 'material', date: '2027-05-01' },
+      { label: '决赛', type: 'final', date: '2027-08-07' },
+    ],
+  });
+  const action = nextAction(e, TODAY);
+  assert.equal(action.kind, 'milestone');
+  assert.equal(action.label, '材料提交');
+  assert.equal(action.date, '2027-05-01');
 });
 
 test('推算：奇数年赛事推到 2027', () => {
@@ -164,6 +180,23 @@ test('buildModel：统计与筛选', () => {
   const html = renderHome(model, { q: '电赛' });
   assert.match(html, /全国大学生电子设计竞赛/);
   assert.ok(!html.includes('全国大学生数学建模竞赛'));
+});
+
+test('单系列日历只包含该系列的事件，且日历名正确', () => {
+  const bundle = {
+    series: [
+      { id: 'a', name: '竞赛 A', category: 'cs', level: 'school' },
+      { id: 'b', name: '竞赛 B', category: 'cs', level: 'school' },
+    ],
+    editions: [
+      edition({ seriesId: 'a', year: 2027, temporal: day('2027-06-01', '2027-06-02') }),
+      edition({ seriesId: 'b', year: 2027, temporal: day('2027-07-01', '2027-07-02') }),
+    ],
+  };
+  const ics = buildCalendar(bundle, TODAY, { seriesId: 'a' });
+  assert.match(ics, /UID:a-2027@scu-competitions/);
+  assert.ok(!ics.includes('UID:b-2027@scu-competitions'));
+  assert.match(ics, /X-WR-CALNAME:竞赛 A 赛程/);
 });
 
 test('renderHome 会转义 HTML', () => {

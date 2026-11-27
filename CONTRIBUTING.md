@@ -73,7 +73,8 @@ src/content/
     "note": "校内报名"
   },
   "milestones": [
-    { "label": "校内选拔", "date": "2025-05-24" }
+    { "type": "prelim", "label": "校内选拔", "date": "2025-05-24" },
+    { "type": "final", "label": "决赛", "date": "2025-08-07", "note": "具体时间以通知为准" }
   ],
   "status": "scheduled",
   "links": [{ "label": "官方通知", "url": "https://example.com/notice" }],
@@ -106,7 +107,7 @@ src/content/
 | `year` | 是 | 届次年份，要和 `temporal` 的年份对得上 |
 | `label` | 否 | 展示标签，如「2025 年」「第十七届」 |
 | `signup` | 否 | 报名窗口。学生最关心，有就填 |
-| `milestones` | 否 | 关键节点，如初赛/决赛；日期必须在比赛时间范围内 |
+| `milestones` | 否 | 关键时间节点，带 `type`（`signup`/`material`/`prelim`/`final`/`result`/`other`）、`label`、`date`，可选 `note`。卡片会显示最近的一个；可以早于/晚于比赛时间（报名、结果公示），偏离 180 天以上会提醒 |
 | `status` | 否 | `scheduled` / `cancelled` / `postponed`，默认 `scheduled` |
 | `links` | 否 | 通知、官网等链接 |
 | `sources` | 是 | 至少一条，含 `url` + `checkedAt`（核对的日期） |
@@ -137,6 +138,15 @@ npm run validate   # 结构 + 跨文件校验（CI 也会跑）
 npm test           # 时间推算测试
 npm run build      # 构建
 ```
+
+## 日历订阅
+
+- 全站：`/calendar.ics`
+- 单个系列：`/series/<id>/calendar.ics`（例如 `/series/nuedc/calendar.ics`）
+
+日历只包含「事实」：具体日期的比赛、报名截止、关键时间节点；预计时间不会写进日历。
+
+## 本地验证
 
 `npm run validate` 会检查：
 

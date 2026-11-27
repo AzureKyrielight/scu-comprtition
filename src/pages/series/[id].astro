@@ -122,7 +122,8 @@ const cadenceLabel = {
         <a class="btn btn-primary" href={`${BASE}submit/?series=${series.id}`}>
           提交 / 更新这一届
         </a>
-        <a class="btn" href={`${BASE}calendar.ics`}>订阅日历</a>
+        <a class="btn" href={`${BASE}series/${series.id}/calendar.ics`}>订阅本系列日历</a>
+        <a class="btn" href={`${BASE}calendar.ics`}>订阅全部日历</a>
         <a class="btn" href={`${GITHUB_EDIT_BASE}/src/content/series/${series.id}.json`} target="_blank" rel="noopener">
           编辑系列信息
         </a>

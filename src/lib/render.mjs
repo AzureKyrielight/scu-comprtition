@@ -77,7 +77,9 @@ function actionText(item, today) {
     case 'signup-ongoing':
       return `报名进行中${action.date ? `，${formatDate(action.date)} 截止` : ''}`;
     case 'start':
-      return `${formatDate(action.date)} 开始 · ${countdownText(today, action.date)}`;
+      return `${action.label || '比赛开始'} ${formatDate(action.date)} · ${countdownText(today, action.date)}`;
+    case 'milestone':
+      return `${action.label} ${formatDate(action.date)} · ${countdownText(today, action.date)}`;
     case 'ongoing':
       return `进行中 · ${formatDate(action.date)} 结束`;
     default:
@@ -379,10 +381,19 @@ export function renderEditionTable(seriesView, model) {
             `<a class="source" href="${escapeHtml(s.url)}" target="_blank" rel="noopener" title="核对于 ${escapeHtml(s.checkedAt)}">${escapeHtml(s.title || '来源')}</a>`,
         )
         .join(' · ');
+      const milestones = (edition.milestones || []).length
+        ? edition.milestones
+            .map(
+              (m) =>
+                `<span class="milestone">${escapeHtml(m.label)}<span class="muted"> ${escapeHtml(formatDate(m.date))}</span></span>`,
+            )
+            .join('<br>')
+        : '<span class="muted">—</span>';
       return `<tr>
   <td><strong>${edition.year}</strong><br><span class="muted">${escapeHtml(edition.label || '')}</span></td>
   <td>${escapeHtml(date)}</td>
   <td>${signup ? escapeHtml(signup) : '<span class="muted">—</span>'}</td>
+  <td>${milestones}</td>
   <td>${links || '<span class="muted">—</span>'}</td>
   <td>${sources}</td>
 </tr>`;
@@ -392,7 +403,7 @@ export function renderEditionTable(seriesView, model) {
   return `<div class="table-wrap">
 <table class="edition-table">
   <thead>
-    <tr><th>届次</th><th>时间</th><th>报名</th><th>链接</th><th>来源</th></tr>
+    <tr><th>届次</th><th>时间</th><th>报名</th><th>关键时间</th><th>链接</th><th>来源</th></tr>
   </thead>
   <tbody>
 ${rows}

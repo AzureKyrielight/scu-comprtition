@@ -57,14 +57,18 @@ function event({ uid, start, end, summary, description, url, status }) {
 }
 
 /**
+ * 生成 iCalendar。
  * @param {{series: any[], editions: any[]}} bundle
  * @param {string} today YYYY-MM-DD
+ * @param {{seriesId?: string|null}} options 传 seriesId 时只生成该系列的日历
  */
-export function buildCalendar(bundle, today) {
+export function buildCalendar(bundle, today, { seriesId = null } = {}) {
   const seriesById = new Map(bundle.series.map((s) => [s.id, s]));
+  const targetSeries = seriesId ? seriesById.get(seriesId) : null;
   const blocks = [];
 
   for (const edition of bundle.editions) {
+    if (seriesId && edition.seriesId !== seriesId) continue;
     const series = seriesById.get(edition.seriesId);
     if (!series || !edition.temporal) continue;
     const t = edition.temporal;
@@ -125,7 +129,7 @@ export function buildCalendar(bundle, today) {
     'PRODID:-//SCU Competitions//Competition Calendar//CN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:川大竞赛信息站',
+    `X-WR-CALNAME:${targetSeries ? `${targetSeries.name} 赛程` : '川大竞赛信息站'}`,
     `X-WR-TIMEZONE:${TZ}`,
     'X-WR-CALDESC:非官方整理，以官方通知为准。',
   ];

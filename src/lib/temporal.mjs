@@ -24,6 +24,15 @@ export const LEVEL_LABELS = {
   international: '国际级',
 };
 
+export const MILESTONE_TYPE_LABELS = {
+  signup: '报名',
+  material: '材料提交',
+  prelim: '初赛',
+  final: '决赛',
+  result: '结果公示',
+  other: '节点',
+};
+
 export const STATUS_LABELS = {
   upcoming: '即将开始',
   ongoing: '进行中',
@@ -100,30 +109,80 @@ export function nextAction(edition, today) {
   if (!win) return null;
   const signup = edition.signup || {};
 
+  // 把所有“未来还会发生的时间点”放在一起，取最近的一个。
+  // 这样报名截止、材料提交、初赛/决赛、比赛开始会按时间自然排序。
+  const candidates = [];
   if (signup.end && signup.end >= today) {
-    return {
+    candidates.push({
       kind: 'signup-deadline',
       date: signup.end,
       days: diffDays(today, signup.end),
-    };
+      label: '报名截止',
+    });
   }
   if (signup.start && signup.start > today) {
-    return {
+    candidates.push({
       kind: 'signup-open',
       date: signup.start,
       days: diffDays(today, signup.start),
-    };
+      label: '报名开始',
+    });
   }
-  if (signup.start && signup.end && signup.start <= today && today <= signup.end) {
-    return { kind: 'signup-ongoing', date: signup.end, days: diffDays(today, signup.end) };
+  for (const milestone of edition.milestones || []) {
+    if (milestone.date && milestone.date >= today) {
+      candidates.push({
+        kind: 'milestone',
+        date: milestone.date,
+        days: diffDays(today, milestone.date),
+        label: milestone.label,
+        type: milestone.type || 'other',
+      });
+    }
   }
   if (win.start > today) {
-    return { kind: 'start', date: win.start, days: diffDays(today, win.start) };
+    candidates.push({
+      kind: 'start',
+      date: win.start,
+      days: diffDays(today, win.start),
+      label: '比赛开始',
+    });
+  }
+  if (candidates.length) {
+    candidates.sort((a, b) => a.date.localeCompare(b.date));
+    return candidates[0];
   }
   if (today >= win.start && today <= win.end) {
-    return { kind: 'ongoing', date: win.end, days: diffDays(today, win.end) };
+    return { kind: 'ongoing', date: win.end, days: diffDays(today, win.end), label: '比赛结束' };
   }
   return null;
+}
+
+/**
+ * 这一届所有“未来还会发生”的时间点（报名、节点、比赛开始），按日期升序。
+ * 详情页和日历用。
+ */
+export function upcomingDeadlines(edition, today) {
+  if (edition.status === 'cancelled' || edition.status === 'postponed') return [];
+  const win = editionWindow(edition);
+  if (!win) return [];
+  const list = [];
+  const signup = edition.signup || {};
+  if (signup.end) list.push({ kind: 'signup-deadline', label: '报名截止', date: signup.end, type: 'signup' });
+  if (signup.start) list.push({ kind: 'signup-open', label: '报名开始', date: signup.start, type: 'signup' });
+  for (const milestone of edition.milestones || []) {
+    list.push({
+      kind: 'milestone',
+      label: milestone.label,
+      date: milestone.date,
+      type: milestone.type || 'other',
+      note: milestone.note,
+    });
+  }
+  list.push({ kind: 'start', label: '比赛开始', date: win.start, type: 'other' });
+  list.push({ kind: 'end', label: '比赛结束', date: win.end, type: 'other' });
+  return list
+    .filter((item) => item.date && item.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** 取最近 n 届的月份跨度，做并集 */

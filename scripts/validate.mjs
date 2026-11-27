@@ -163,8 +163,11 @@ for (const { file, name } of editionFiles) {
   }
   if (data.milestones) {
     for (const m of data.milestones) {
-      if (m.date < win.start || m.date > win.end) {
-        warn(`${name}：里程碑「${m.label}」(${m.date}) 不在比赛时间范围内，确认是否写错`);
+      // 节点允许在比赛窗口之外（例如报名截止、结果公示），只在偏离太远时提醒
+      const startGap = Math.abs((new Date(`${m.date}T00:00:00Z`) - new Date(`${win.start}T00:00:00Z`)) / 86400000);
+      const endGap = Math.abs((new Date(`${m.date}T00:00:00Z`) - new Date(`${win.end}T00:00:00Z`)) / 86400000);
+      if (Math.min(startGap, endGap) > 180) {
+        warn(`${name}：节点「${m.label}」(${m.date}) 距离比赛时间超过 180 天，确认是否写错`);
       }
     }
   }
